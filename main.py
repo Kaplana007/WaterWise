@@ -40,7 +40,28 @@ class WaterData(BaseModel):
     silver: float
     uranium: float
 
+import os
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
+app = FastAPI(
+    title="WaterWise Water Safety Prediction API",
+    description="Predict whether water is safe based on contaminant measurements",
+    version="1.0",
+)
+
+def configured_cors_origins():
+    raw = os.getenv("WATERWISE_CORS_ORIGINS", "")
+    if not raw.strip():
+        return ["http://127.0.0.1:5500", "http://localhost:5500"]
+    return [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=configured_cors_origins(),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 # Home route
 @app.get("/")
 def home():
