@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AquaScope | Water sample review</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/">Water<span>Wise</span></a><nav class="main-nav"><a href="#overview">Overview</a><a href="#predictor">Predict sample</a></nav><span class="badge">WATER QUALITY WORKSPACE</span></header>
+  <main class="shell">
+    <section class="hero" id="overview">
+      <div><p class="eyebrow">MEASUREMENTS · PATTERNS · REVIEW</p><h1>See the signal in<br>every water sample.</h1><p class="intro">Enter sample measurements to get a model screening result and review your saved predictions.</p></div>
+      <div class="hero-art" aria-hidden="true"><div class="ring ring-one"></div><div class="ring ring-two"></div><div class="drop">⌁</div><span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span></div>
+    </section>
+    <section class="predict-card" id="predictor"><div class="section-title"><span class="step">02</span><div><h2>Predict a water sample</h2><p>Enter the 20 measurements expected by your deployed API.</p></div></div><div class="predict-toolbar"><span class="api-state"><i></i> API: waterwise-p5mr.onrender.com</span><div><button type="button" class="btn-light" id="fill-demo">Fill demo values</button> <button type="button" class="btn-light" id="clear-form">Clear</button></div></div><form id="prediction-form" class="chemical-grid">
+<label>Aluminium<input name="aluminium" type="number" step="any" required placeholder="Enter value"></label>
+<label>Ammonia<input name="ammonia" type="number" step="any" required placeholder="Enter value"></label>
+<label>Arsenic<input name="arsenic" type="number" step="any" required placeholder="Enter value"></label>
+<label>Barium<input name="barium" type="number" step="any" required placeholder="Enter value"></label>
+<label>Cadmium<input name="cadmium" type="number" step="any" required placeholder="Enter value"></label>
+<label>Chloramine<input name="chloramine" type="number" step="any" required placeholder="Enter value"></label>
+<label>Chromium<input name="chromium" type="number" step="any" required placeholder="Enter value"></label>
+<label>Copper<input name="copper" type="number" step="any" required placeholder="Enter value"></label>
+<label>Fluoride<input name="flouride" type="number" step="any" required placeholder="Enter value"></label>
+<label>Bacteria<input name="bacteria" type="number" step="any" required placeholder="Enter value"></label>
+<label>Viruses<input name="viruses" type="number" step="any" required placeholder="Enter value"></label>
+<label>Lead<input name="lead" type="number" step="any" required placeholder="Enter value"></label>
+<label>Nitrates<input name="nitrates" type="number" step="any" required placeholder="Enter value"></label>
+<label>Nitrites<input name="nitrites" type="number" step="any" required placeholder="Enter value"></label>
+<label>Mercury<input name="mercury" type="number" step="any" required placeholder="Enter value"></label>
+<label>Perchlorate<input name="perchlorate" type="number" step="any" required placeholder="Enter value"></label>
+<label>Radium<input name="radium" type="number" step="any" required placeholder="Enter value"></label>
+<label>Selenium<input name="selenium" type="number" step="any" required placeholder="Enter value"></label>
+<label>Silver<input name="silver" type="number" step="any" required placeholder="Enter value"></label>
+<label>Uranium<input name="uranium" type="number" step="any" required placeholder="Enter value"></label>
+<div class="predict-actions"><button class="primary-button" type="submit" id="predict-button">Predict water status →</button><button type="button" class="btn-light" id="export-history">Export history CSV</button></div></form><div id="prediction-message" class="prediction-message" role="status" aria-live="polite"></div><section id="prediction-result" class="prediction-result" hidden><div><p class="eyebrow">API PREDICTION</p><h3 id="result-status">—</h3><p id="result-detail">Model screening only; not laboratory certification.</p><div class="use-guidance" id="use-guidance"></div></div><button type="button" class="btn-light" id="download-report">Download sample report</button></section><p class="privacy-note">History is saved in this browser only. A model prediction is not a laboratory certification; verify results with appropriate testing and standards.</p><div class="history-block"><div class="panel-heading"><div><p class="eyebrow">LOCAL BROWSER HISTORY</p><h3>Recent predictions</h3></div><button type="button" class="text-button" id="clear-history">Clear history</button></div><div id="history-list" class="history-list"><p class="muted">No saved predictions yet.</p></div></div></section>
+    
+    <footer><span>AquaScope · Assessment workspace</span><span>Review every alert with documented standards and context.</span></footer>
+  </main>
+<script src="api-config.js"></script>
+<script>
+(()=>{const pageHost=window.location.hostname||"127.0.0.1",defaultBase=`${window.location.protocol==="https:"?"https":"http"}://${pageHost}:8000`,apiBase=(window.WATERWISE_API_BASE||defaultBase).replace(/\/+$/,""),API=`${apiBase}/predict`,form=document.getElementById("prediction-form");if(!form)return;const $=id=>document.getElementById(id),keys=["aluminium","ammonia","arsenic","barium","cadmium","chloramine","chromium","copper","flouride","bacteria","viruses","lead","nitrates","nitrites","mercury","perchlorate","radium","selenium","silver","uranium"],demo=[0.1,0.2,0.01,0.3,0.001,2,0.02,0.5,0.8,0.1,0.01,0.005,5,0.2,0.001,2,0.02,0.01,0.01,0.03],store="waterwise_history_v1";let latest=null;const read=()=>{try{return JSON.parse(localStorage.getItem(store)||"[]")}catch{return[]}},save=a=>{try{localStorage.setItem(store,JSON.stringify(a.slice(0,15)))}catch{}},msg=(s,t="")=>{$("prediction-message").textContent=s;$("prediction-message").className="prediction-message "+t};function values(){let d={};for(let k of keys){let v=form.elements[k].value.trim();if(v===""||!Number.isFinite(Number(v)))throw Error("Enter a valid number for every measurement.");d[k]=Number(v)}return d}function report(x){let text="WaterWise prediction report\nTime: "+new Date(x.time).toLocaleString()+"\nPrediction: "+x.status+"\nNote: screening result only, not laboratory certification\n\nMeasurement,Value\n"+Object.entries(x.measurements).map(([k,v])=>k+","+v).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download="waterwise-sample-report.txt";a.click();URL.revokeObjectURL(a.href)}function render(){let a=read(),box=$("history-list");if(!a.length){box.innerHTML='<p class="muted">No saved predictions yet.</p>';return}box.innerHTML=a.map(x=>`<div class="history-row"><span>${new Date(x.time).toLocaleString()}</span><strong class="${x.status.toLowerCase()}">${x.status}</strong><button class="text-button" data-id="${x.id}">Report</button></div>`).join("");box.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{let x=read().find(y=>y.id===b.dataset.id);if(x)report(x)})}$("fill-demo").onclick=()=>keys.forEach((k,i)=>form.elements[k].value=demo[i]);$("clear-form").onclick=()=>{form.reset();$("prediction-result").hidden=true;msg("")};$("clear-history").onclick=()=>{save([]);render()};$("download-report").onclick=()=>latest&&report(latest);$("export-history").onclick=()=>{let a=read();if(!a.length)return msg("No history to export yet.","error");let csv=["time,status,"+keys.join(","),...a.map(x=>[x.time,x.status,...keys.map(k=>x.measurements[k])].join(","))].join("\n"),el=document.createElement("a");el.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));el.download="waterwise-history.csv";el.click();URL.revokeObjectURL(el.href)};form.onsubmit=async e=>{e.preventDefault();let data;try{data=values()}catch(err){return msg(err.message,"error")}let b=$("predict-button");b.disabled=true;b.textContent="Predicting…";msg("Sending sample to prediction API…");try{let r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});if(!r.ok)throw Error("API response: "+r.status+". Check that the deployed service is available.");let out=await r.json(),status=String(out.water_status||(Number(out.prediction)===1?"Safe":"Unsafe")).toUpperCase(),x={id:Date.now().toString(),time:new Date().toISOString(),status,measurements:data};latest=x;let a=read();a.unshift(x);save(a);$("result-status").textContent=status+" prediction";$("prediction-result").className="prediction-result "+(status==="SAFE"?"safe":"unsafe");$("result-detail").textContent=status==="UNSAFE"?"The model classified this sample as unsafe. These checks show the model path; they are not regulatory limits.":"The model classified this sample as safe. This does not establish which uses are permitted.";$("use-guidance").innerHTML=status==="SAFE"?"<p><strong>Drinking:</strong> Not confirmed by this model. Verify with laboratory results against the Indian BIS drinking-water standard.</p><p><strong>Gardening/irrigation:</strong> Not assessed by this model; it needs a separate irrigation-specific assessment.</p>":"<p><strong>Drinking:</strong> The model returned Unsafe. Do not treat this prediction as a regulatory test; confirm with a laboratory.</p><p><strong>Gardening/irrigation:</strong> Not assessed by this model; an Unsafe drinking-water prediction does not decide irrigation suitability.</p>";$("prediction-result").hidden=false;msg("Prediction completed.","success");render()}catch(err){msg(err.message||"Could not connect to prediction API.","error")}finally{b.disabled=false;b.textContent="Predict water status →"}};render()})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
